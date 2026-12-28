@@ -109,6 +109,7 @@ button:disabled { cursor: progress; opacity: 0.7; }
 .tree-scroll svg { display: block; }
 .link { fill: none; stroke: #5b7aab; stroke-width: 2; }
 .tree-scroll circle { fill: var(--navy); stroke: var(--sand); stroke-width: 2; }
+.tree-scroll text { paint-order: stroke; stroke: var(--navy); stroke-width: 5px; stroke-linejoin: round; }
 .word { fill: var(--cream); font-size: 15px; }
 .label { fill: var(--sand); font-size: 12px; }
 

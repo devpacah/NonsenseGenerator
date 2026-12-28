@@ -70,7 +70,7 @@ public class HomeController {
         } catch (UserInputException e) {
             showError(model, response, HttpStatus.BAD_REQUEST, e.getMessage());
         } catch (ServiceUnavailableException e) {
-            logger.error("{}", e.getMessage(), e.getCause());
+            logger.error("{} Cause: {}", e.getMessage(), String.valueOf(e.getCause()));
             showError(model, response, HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
         } catch (RuntimeException e) {
             logger.error("Unexpected error", e);
