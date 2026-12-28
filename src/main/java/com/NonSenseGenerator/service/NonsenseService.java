@@ -52,7 +52,7 @@ public class NonsenseService {
         if (text.length() > MAX_LENGTH) {
             throw new UserInputException("error.too-long", MAX_LENGTH);
         }
-        List<Template> templates = dataset.templates(language);
+        List<Template> templates = dataset.templates(language, theme);
         if (type == GenerationType.TEMPLATE && (templateId < 1 || templateId > templates.size())) {
             throw new UserInputException("error.template");
         }

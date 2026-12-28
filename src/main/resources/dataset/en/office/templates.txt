@@ -1,0 +1,10 @@
+As per my last email, the ${ADJ} ${NOUN} must ${VERB} ${ADV} before the end of the day.
+Please join us in ${PLACE}, where a ${ADJ} ${NOUN} ${VERBS} ${ADV} every Monday morning.
+Our new strategy is to ${VERB} all ${ADJ} ${NOUNS} ${ADV} and hope that nobody in ${PLACE} notices.
+Human Resources would like to remind you not to ${VERB} the ${ADJ} ${NOUN} ${ADP} ${PLACE}.
+This quarter, two ${ADJ} ${NOUNS} ${VERBP} ${ADV} ${ADP} the budget, and the boss blames the ${NOUN}.
+Due to a ${ADJ} ${NOUN}, ${PLACE} will be closed until the ${NOUNS} ${VERBP} ${ADV} again.
+The candidate can ${VERB} ${NOUNS} ${ADV} and has five years of experience with a ${ADJ} ${NOUN}.
+Whoever left a ${ADJ} ${NOUN} in ${PLACE}, please ${VERB} it ${ADV} or we will call the ${NOUN}.
+Let's take this offline and ${VERB} the ${ADJ} ${NOUN} ${ADV} ${ADP} ${PLACE}.
+Employee of the month is the ${ADJ} ${NOUN} that ${VERBS} ${NOUNS} ${ADV} ${ADP} ${PLACE}.

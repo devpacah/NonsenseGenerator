@@ -68,9 +68,9 @@ Choose **English** or **Italiano** at the top of the page. This changes the page
 
 1. Enter a sentence of up to 150 characters, with at least one noun and one verb.
 2. Choose how to scramble it:
-   - **Template** fills one of 10 predefined sentences.
+   - **Template** fills one of 10 predefined sentences, which are different for every theme.
    - **Dynamic** builds a sentence from random grammar rules.
-3. Choose a word theme: space, fantasy or office.
+3. Choose a theme: space, fantasy or office.
 4. Press **Generate**, and **Try again** for another sentence from the same words.
 
 Your words are changed to fit the new sentence: "chased" can become "chase" or "chases", and "gatto nero"

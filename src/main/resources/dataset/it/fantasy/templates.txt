@@ -1,0 +1,10 @@
+Tanto tempo fa, oltre ${PLACE}, ${A_NOUN_ADJ} giurò di ${VERB} ${ADV} ${THE_NOUN} con una spada di legno.
+La profezia parla di ${NOUNS_ADJ} che ${VERBP} ${ADV} ${ADP} ${PLACE}.
+Attenzione: ${THE_NOUN_ADJ} ${VERBS} ${ADV} ${ADP} ${PLACE} ogni notte di luna piena.
+Tre ${NOUNS_ADJ} ${VERBP} ${ADV} ${ADP} le mura del castello, cercando ${A_NOUN_ADJ}.
+Chi osa ${VERB} ${ADV} ${THE_NOUN_ADJ} regnerà per sempre oltre ${PLACE}.
+Dietro ${PLACE}, la vecchia strega mescola ${ADV} la sua pozione e aggiunge ${THE_NOUNS_ADJ} con un pizzico di sale.
+A mezzanotte ${A_NOUN_ADJ} ${VERBS} ${ADV} ${ADP} il trono, e tutto il regno trema.
+Ogni cavaliere deve ${VERB} ${ADV} ${THE_NOUN} prima di colazione, o affrontare ${THE_NOUN_ADJ}.
+La principessa rifiutò di sposare ${THE_NOUN_ADJ} e scappò verso ${PLACE} per ${VERB} ${ADV} ${THE_NOUNS}.
+Qui riposa ${A_NOUN_ADJ}, che provò a ${VERB} ${ADV} il drago ${ADP} ${PLACE}.

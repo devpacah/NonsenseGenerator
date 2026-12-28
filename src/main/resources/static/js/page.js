@@ -12,10 +12,17 @@ function updateCounter() {
 const generateForm = document.getElementById('generate-form');
 const templateField = document.getElementById('template-field');
 const template = document.getElementById('template');
+const templateGroups = [...(template?.children ?? [])];
 
 function updateTemplate() {
   if (generateForm) {
     const isTemplate = generateForm.elements.generationType.value === 'TEMPLATE';
+    const group = templateGroups.find(g => g.dataset.theme === generateForm.elements.theme.value);
+    if (template.children.length !== 1 || template.firstElementChild !== group) {
+      const number = template.value;
+      template.replaceChildren(group);
+      template.value = number; // stay on the same number in the new list
+    }
     templateField.hidden = !isTemplate;
     template.disabled = !isTemplate;
     document.getElementById('template-preview').textContent = template.selectedOptions[0]?.dataset.preview ?? '';

@@ -70,6 +70,16 @@ class HomeControllerTest {
     }
 
     @Test
+    void everyThemeHasItsOwnTemplates() throws Exception {
+        mvc.perform(get("/")).andExpect(content().string(containsString("data-theme=\"OFFICE\"")))
+                .andExpect(content().string(containsString("As per my last email")))
+                .andExpect(content().string(containsString("Long ago in [place]")));
+        mvc.perform(post("/").param("text", "The cat sits").param("generationType", "TEMPLATE")
+                        .param("template", "8").param("theme", "FANTASY")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Every knight in ")));
+    }
+
+    @Test
     void showsAllResults() throws Exception {
         for (String type : List.of("TEMPLATE", "DYNAMIC")) {
             submit("The cat sits", type, "1").andExpect(status().isOk())
@@ -155,7 +165,7 @@ class HomeControllerTest {
         mvc.perform(post("/").locale(Locale.ITALIAN).param("text", "Il gatto dorme sul tetto")
                         .param("generationType", "TEMPLATE").param("template", "1").param("theme", "OFFICE"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Capitan ")))
+                .andExpect(content().string(containsString("Come da mia ultima email, ")))
                 .andExpect(content().string(containsString("Riprova")));
         assertRejected(mvc.perform(post("/").locale(Locale.ITALIAN)), "tipo di generazione valido");
     }

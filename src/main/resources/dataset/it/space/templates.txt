@@ -1,0 +1,10 @@
+Capitan ${NOUN} ordina alla nave ${ADJ_FS} di ${VERB} ${ADV} ${ADP} ${THE_NOUN_ADJ}, oltre ${PLACE}.
+Quando tre ${NOUNS_ADJ} ${VERBP} ${ADV} ${ADP} ${PLACE}, il cielo si riempie di ${NOUNS_ADJ}.
+Due ${NOUNS_ADJ} ${VERBP} ${ADV} ${ADP} ${PLACE}, trasformando ${THE_NOUN} in polvere ${ADJ_FS}.
+Oltre ${PLACE}, ${THE_NOUNS_ADJ} ${VERBP} ${ADV} ${ADP} l'orizzonte, mentre le ombre si allungano ${ADV}.
+Gli astronauti si radunano presso ${PLACE}, dove ${THE_NOUNS} ${VERBP} ${ADV} ${ADP} il cielo viola.
+Una flotta di ${NOUNS_ADJ} avanza ${ADV} verso ${PLACE}, trascinando ${THE_NOUNS_ADJ}.
+Laggiù, dietro ${PLACE}, ${A_NOUN_ADJ} ${VERBS} ${ADV} ${THE_NOUN} con polvere di stelle.
+Ai confini della galassia, oltre ${PLACE}, ${A_NOUN_ADJ} ${VERBS} ${ADV} ${ADP} il vuoto, attirando ${THE_NOUNS_ADJ}.
+Solo ${ADP} ${PLACE} ${A_NOUN_ADJ} può ${VERB} ${ADV} ${THE_NOUN}, liberando ${NOUNS_ADJ} nella galassia.
+Il segnale ${ADJ_MS} costringe ${THE_NOUNS} a ${VERB} ${ADV} ${ADP} le stelle, riscrivendo il tempo stesso.

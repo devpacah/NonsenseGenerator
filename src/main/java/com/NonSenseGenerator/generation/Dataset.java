@@ -28,7 +28,7 @@ import java.util.function.Function;
 public class Dataset {
 
     private final Map<Language, Map<Theme, Vocabulary>> vocabularies = new EnumMap<>(Language.class);
-    private final Map<Language, List<Template>> templates = new EnumMap<>(Language.class);
+    private final Map<Language, Map<Theme, List<Template>>> templates = new EnumMap<>(Language.class);
     private final Map<Language, List<String>> stories = new EnumMap<>(Language.class);
     private final Map<Language, LanguageRules> rules = new EnumMap<>(Language.class);
 
@@ -36,19 +36,13 @@ public class Dataset {
         for (LanguageRules languageRules : allRules) {
             Language language = languageRules.language();
             rules.put(language, languageRules);
-            Map<Theme, Vocabulary> themes = new EnumMap<>(Theme.class);
+            vocabularies.put(language, new EnumMap<>(Theme.class));
+            templates.put(language, new EnumMap<>(Theme.class));
             for (Theme theme : Theme.values()) {
-                themes.put(theme, load(languageRules, language.code() + "/common/",
-                        language.code() + "/" + theme.name().toLowerCase(Locale.ROOT) + "/"));
+                String folder = language.code() + "/" + theme.name().toLowerCase(Locale.ROOT) + "/";
+                vocabularies.get(language).put(theme, load(languageRules, language.code() + "/common/", folder));
+                templates.get(language).put(theme, loadTemplates(folder, language));
             }
-            vocabularies.put(language, themes);
-
-            List<String> sentences = lines(language.code() + "/templates", Function.identity());
-            List<Template> languageTemplates = new ArrayList<>();
-            for (int i = 0; i < sentences.size(); i++) {
-                languageTemplates.add(Template.of(i + 1, sentences.get(i), language));
-            }
-            templates.put(language, List.copyOf(languageTemplates));
             stories.put(language, lines(language.code() + "/stories", Function.identity()));
         }
     }
@@ -57,8 +51,8 @@ public class Dataset {
         return vocabularies.get(language).get(theme);
     }
 
-    public List<Template> templates(Language language) {
-        return templates.get(language);
+    public List<Template> templates(Language language, Theme theme) {
+        return templates.get(language).get(theme);
     }
 
     public LanguageRules rules(Language language) {
@@ -67,6 +61,15 @@ public class Dataset {
 
     public String randomStory(Language language) {
         return Vocabulary.pick(stories.get(language));
+    }
+
+    private static List<Template> loadTemplates(String folder, Language language) {
+        List<String> sentences = lines(folder + "templates", Function.identity());
+        List<Template> templates = new ArrayList<>();
+        for (int i = 0; i < sentences.size(); i++) {
+            templates.add(Template.of(i + 1, sentences.get(i), language));
+        }
+        return List.copyOf(templates);
     }
 
     private static Vocabulary load(LanguageRules rules, String common, String theme) {

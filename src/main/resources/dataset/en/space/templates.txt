@@ -2,9 +2,9 @@ Captain ${NOUN} ordered the ${ADJ} vessel to ${VERB} ${ADV} ${ADP} the drifting 
 When the three ${ADJ} ${NOUNS} ${VERBP} ${ADV} over the ruins of ${PLACE}, the sky blooms with ribbons of ${NOUNS} ${ADP} the fractured stars.
 Two ${ADJ} ${NOUNS} ${VERBP} ${ADV} ${ADP} the quantum divide near ${PLACE}, fracturing shards of the ${NOUN} into ${ADJ} dust.
 The ruins of ${PLACE}, guarded by ${ADJ} ${NOUNS}, ${VERBP} ${ADV} ${ADP} the horizon, their shadows stretching ${ADV}.
-Pilgrims gather at the ${ADJ} gates of ${PLACE}, where ${NOUNS} ${VERBP} ${ADV} ${ADP} the violet sky, casting ${ADJ} reflections.
-A legion of ${ADJ} ${NOUNS} ${VERBS} ${ADV} ${ADP} the sands of ${PLACE}, dragging ${NOUNS} ${ADP} their wake.
+Astronauts gather at the ${ADJ} airlocks of ${PLACE}, where ${NOUNS} ${VERBP} ${ADV} ${ADP} the violet sky, casting ${ADJ} reflections.
+A fleet of ${ADJ} ${NOUNS} ${VERBS} ${ADV} ${ADP} the sands of ${PLACE}, dragging ${NOUNS} ${ADP} their wake.
 In the heart of ${PLACE}, the ${ADJ} ${NOUNS} ${VERBP} ${ADV} ${ADP} the molten core, shaping ${NOUNS} from stardust.
 At the edge of ${PLACE}, a ${ADJ} ${NOUN} ${VERBS} ${ADV} ${ADP} the void, drawing ${NOUNS} into its spiral.
-Only in ${PLACE} can a ${ADJ} ${NOUN} ${VERB} ${ADV} ${ADP} the crucible, unleashing ${NOUNS} upon reality.
-The ${ADJ} incantation at ${PLACE} causes ${NOUNS} to ${VERB} ${ADV} ${ADP} the stars, rewriting time itself.
+Only in ${PLACE} can a ${ADJ} ${NOUN} ${VERB} ${ADV} ${ADP} the wormhole, unleashing ${NOUNS} upon the galaxy.
+The ${ADJ} signal from ${PLACE} causes ${NOUNS} to ${VERB} ${ADV} ${ADP} the stars, rewriting time itself.

@@ -23,16 +23,6 @@
       </label>
     </fieldset>
 
-    <div class="field" id="template-field" th:hidden="${selectedType.name() != 'TEMPLATE'}">
-      <label for="template" th:text="#{form.template}"></label>
-      <select id="template" name="template" aria-describedby="template-preview">
-        <option th:each="t : ${templates}" th:value="${t.id}"
-                th:text="${t.id + '. ' + #strings.abbreviate(t.preview, 45)}"
-                th:attr="data-preview=${t.preview}" th:selected="${t.id == selectedTemplate}"></option>
-      </select>
-      <p class="preview" id="template-preview"></p>
-    </div>
-
     <fieldset class="choices">
       <legend th:text="#{form.theme}"></legend>
       <label th:each="theme : ${themes}">
@@ -40,6 +30,19 @@
         <span th:text="#{${'theme.' + theme.name()}}"></span>
       </label>
     </fieldset>
+
+    <div class="field" id="template-field" th:hidden="${selectedType.name() != 'TEMPLATE'}">
+      <label for="template" th:text="#{form.template}"></label>
+      <select id="template" name="template" aria-describedby="template-preview">
+        <!--/* page.js shows only the group of the chosen theme */-->
+        <optgroup th:each="theme : ${themes}" th:label="#{${'theme.' + theme.name()}}" th:attr="data-theme=${theme.name()}">
+          <option th:each="t : ${templates.get(theme)}" th:value="${t.id}"
+                  th:text="${t.id + '. ' + #strings.abbreviate(t.preview, 45)}" th:attr="data-preview=${t.preview}"
+                  th:selected="${theme == selectedTheme and t.id == selectedTemplate}"></option>
+        </optgroup>
+      </select>
+      <p class="preview" id="template-preview"></p>
+    </div>
 
     <button class="primary" type="submit" th:text="#{form.submit}" th:data-loading="#{form.loading}"></button>
   </form>

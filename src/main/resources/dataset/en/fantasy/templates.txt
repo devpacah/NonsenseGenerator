@@ -1,0 +1,10 @@
+Long ago in ${PLACE}, a ${ADJ} ${NOUN} swore to ${VERB} the king's ${NOUN} ${ADV}.
+The prophecy speaks of ${ADJ} ${NOUNS} that ${VERBP} ${ADV} ${ADP} ${PLACE} until the last ${NOUN} falls.
+Beware the ${ADJ} ${NOUN} of ${PLACE}, for it ${VERBS} ${ADV} whenever the moon is full.
+Three ${ADJ} ${NOUNS} ${VERBP} ${ADV} ${ADP} the castle walls, searching for a ${ADJ} ${NOUN}.
+Whoever dares to ${VERB} the ${ADJ} ${NOUN} ${ADV} shall rule ${PLACE} forever.
+The old witch of ${PLACE} stirs her cauldron ${ADV}, adding ${NOUNS}, a ${ADJ} ${NOUN} and a pinch of salt.
+At midnight, a ${ADJ} ${NOUN} ${VERBS} ${ADV} ${ADP} the throne, and all the ${NOUNS} of the kingdom tremble.
+Every knight in ${PLACE} must ${VERB} ${ADV} before breakfast, or face the ${ADJ} ${NOUN}.
+The princess refused to marry the ${ADJ} ${NOUN} and ran away to ${VERB} ${NOUNS} ${ADV} ${ADP} ${PLACE}.
+Here lies a ${ADJ} ${NOUN}, who tried to ${VERB} the dragon ${ADV} and is now part of ${PLACE}.

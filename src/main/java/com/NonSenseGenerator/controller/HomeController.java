@@ -1,6 +1,7 @@
 package com.NonSenseGenerator.controller;
 
 import com.NonSenseGenerator.generation.Dataset;
+import com.NonSenseGenerator.generation.Template;
 import com.NonSenseGenerator.model.AnalysisResult;
 import com.NonSenseGenerator.model.GenerationType;
 import com.NonSenseGenerator.model.Language;
@@ -15,7 +16,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** The sentence generator. */
 @Controller
@@ -37,7 +41,11 @@ public class HomeController {
 
     @ModelAttribute
     void addDefaults(Model model, Locale locale) {
-        model.addAttribute("templates", dataset.templates(Language.of(locale)));
+        Map<Theme, List<Template>> templates = new EnumMap<>(Theme.class);
+        for (Theme theme : Theme.values()) {
+            templates.put(theme, dataset.templates(Language.of(locale), theme));
+        }
+        model.addAttribute("templates", templates);
         model.addAttribute("themes", Theme.values());
         model.addAttribute("maxLength", NonsenseService.MAX_LENGTH);
         model.addAttribute("selectedType", GenerationType.TEMPLATE);

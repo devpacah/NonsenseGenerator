@@ -45,16 +45,16 @@ class GeneratorTest {
     }
 
     private String fillTemplate(int id, String text, Language language) {
-        return templateGenerator.generate(dataset.templates(language).get(id - 1), bagOf(text, language)).text();
+        return templateGenerator.generate(dataset.templates(language, Theme.SPACE).get(id - 1), bagOf(text, language)).text();
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void templatesWorkWithEveryTheme(Language language) {
-        assertThat(dataset.templates(language)).hasSize(10);
-        for (Template template : dataset.templates(language)) {
-            assertThat(template.preview()).contains("[").doesNotContain("[]", "$", "_");
-            for (Theme theme : Theme.values()) {
+        for (Theme theme : Theme.values()) {
+            assertThat(dataset.templates(language, theme)).hasSize(10);
+            for (Template template : dataset.templates(language, theme)) {
+                assertThat(template.preview()).contains("[").doesNotContain("[]", "$", "_");
                 assertThat(templateGenerator.generate(template, bag(language, theme)).text())
                         .doesNotContain("$", "{", "  ").endsWith(".");
             }
@@ -63,7 +63,7 @@ class GeneratorTest {
 
     @Test
     void highlightsOnlyTheFilledInWords() {
-        GeneratedSentence sentence = templateGenerator.generate(dataset.templates(Language.ENGLISH).getFirst(),
+        GeneratedSentence sentence = templateGenerator.generate(dataset.templates(Language.ENGLISH, Theme.SPACE).getFirst(),
                 bag(Language.ENGLISH, Theme.SPACE, token("massive", "ADJ")));
 
         assertThat(sentence.segments()).contains(new GeneratedSentence.Segment("massive", true),

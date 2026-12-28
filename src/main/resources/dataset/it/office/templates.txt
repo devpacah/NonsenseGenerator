@@ -1,0 +1,10 @@
+Come da mia ultima email, ${THE_NOUN_ADJ} deve ${VERB} ${ADV} entro fine giornata.
+Vi aspettiamo presso ${PLACE}, dove ${A_NOUN_ADJ} ${VERBS} ${ADV} ogni lunedì mattina.
+La nuova strategia è ${VERB} ${ADV} ${THE_NOUNS_ADJ} e sperare che nessuno se ne accorga.
+Si ricorda al personale che è vietato ${VERB} ${THE_NOUN_ADJ} ${ADP} ${PLACE}.
+Questo trimestre due ${NOUNS_ADJ} ${VERBP} ${ADV} ${ADP} il bilancio, e il capo accusa ${THE_NOUN}.
+Causa ${NOUN_ADJ}, l'ufficio resterà chiuso finché ${THE_NOUNS} non ${VERBP} ${ADV}.
+Il candidato sa ${VERB} ${ADV} ${THE_NOUNS} e ha cinque anni di esperienza con ${A_NOUN_ADJ}.
+Chi ha lasciato ${A_NOUN_ADJ} ${ADP} ${PLACE} è pregato di ${VERB} ${ADV} ${THE_NOUN}.
+Parliamone dopo la riunione: prima bisogna ${VERB} ${ADV} ${THE_NOUN_ADJ} ${ADP} ${PLACE}.
+Il premio di dipendente del mese va a ${A_NOUN_ADJ} che ${VERBS} ${ADV} ${THE_NOUNS} ${ADP} ${PLACE}.
