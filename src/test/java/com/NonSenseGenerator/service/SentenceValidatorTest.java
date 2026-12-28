@@ -48,6 +48,13 @@ class SentenceValidatorTest {
         verify(dictionary, never()).isKnown(anyString());
     }
 
+    @Test
+    void doesNotLookUpContractions() {
+        validator.validate(List.of(token("Kitty", "NOUN"), token("don't", "VERB"), token("ca", "VERB")));
+
+        verify(dictionary, never()).isKnown(anyString());
+    }
+
     private void assertInvalid(String message, Token... tokens) {
         assertThatThrownBy(() -> validator.validate(List.of(tokens)))
                 .isInstanceOf(UserInputException.class).hasMessage(message);

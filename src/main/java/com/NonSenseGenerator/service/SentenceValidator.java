@@ -42,10 +42,12 @@ public class SentenceValidator {
         }
     }
 
-    // Capitalized words are skipped because they are probably names
+    // Capitalized words are skipped because they are probably names. Contractions such as "don't" are
+    // not in the dictionary, and Google splits "can't" into "ca" and "n't".
     private static boolean needsLookup(Token token) {
         return (token.tag().equals("NOUN") || token.tag().equals("VERB"))
                 && !token.lemma().equals("be")
+                && !token.text().matches(".*['\u2019].*|ca|wo|sha")
                 && !token.text().isEmpty()
                 && Character.isLowerCase(token.text().charAt(0));
     }

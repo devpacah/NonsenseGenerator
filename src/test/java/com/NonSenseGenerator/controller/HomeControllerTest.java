@@ -19,6 +19,8 @@ import java.util.OptionalDouble;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -40,6 +42,7 @@ class HomeControllerTest {
 
     @BeforeEach
     void setUp() {
+        when(languageClient.isConfigured()).thenReturn(true);
         when(dictionary.isKnown(anyString())).thenReturn(true);
         when(languageClient.analyzeToxicity(anyString())).thenReturn(OptionalDouble.of(12.34));
         userTyped("cat", "sits");
@@ -112,13 +115,28 @@ class HomeControllerTest {
     }
 
     @Test
-    void showsAFriendlyMessageWhenGoogleFails() throws Exception {
-        when(languageClient.analyzeSyntax(anyString()))
-                .thenThrow(new ServiceUnavailableException("Try again later", new RuntimeException("secret detail")));
+    void worksWithoutAKey() throws Exception {
+        when(languageClient.isConfigured()).thenReturn(false);
 
-        submit("The cat sits", "DYNAMIC", "").andExpect(status().isServiceUnavailable())
-                .andExpect(content().string(containsString("Try again later")))
+        for (String type : List.of("TEMPLATE", "DYNAMIC")) {
+            submit("The angry cat sleeps on the roof", type, "TEMPLATE_1").andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Needs a Google API key")))
+                    .andExpect(content().string(containsString("built-in tagger")))
+                    .andExpect(content().string(containsString("data-tree=")));
+        }
+        verify(languageClient, never()).analyzeSyntax(anyString());
+        verify(languageClient, never()).analyzeToxicity(anyString());
+    }
+
+    @Test
+    void fallsBackToTheTaggerWhenGoogleFails() throws Exception {
+        when(languageClient.analyzeSyntax(anyString()))
+                .thenThrow(new ServiceUnavailableException("secret detail", null));
+
+        submit("The cat sleeps on the roof", "TEMPLATE", "TEMPLATE_1").andExpect(status().isOk())
+                .andExpect(content().string(containsString("Google could not analyze this")))
                 .andExpect(content().string(not(containsString("secret detail"))));
+        verify(languageClient, never()).analyzeToxicity(anyString());
     }
 
     @Test

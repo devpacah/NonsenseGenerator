@@ -27,28 +27,23 @@ public class NaturalLanguageClient {
                                  @Value("${google.api.key}") String apiKey) {
         this.restClient = restClient;
         this.apiKey = apiKey;
-        if (apiKey.isBlank()) {
-            logger.warn("No Google API key configured. Set the GOOGLE_API_KEY environment variable.");
-        }
+    }
+
+    public boolean isConfigured() {
+        return !apiKey.isBlank();
     }
 
     /** Splits the text into tokens with their part of speech and place in the sentence. */
     public List<Token> analyzeSyntax(String text) {
-        if (apiKey.isBlank()) {
-            throw new ServiceUnavailableException(
-                    "No Google API key is configured. Set GOOGLE_API_KEY and restart the application.", null);
-        }
         SyntaxResponse response;
         try {
             response = post("/v1/documents:analyzeSyntax",
                     Map.of("document", document(text), "encodingType", "UTF8"), SyntaxResponse.class);
         } catch (RestClientException e) {
-            throw new ServiceUnavailableException(
-                    "The language service is unavailable right now. Please try again later.", e);
+            throw new ServiceUnavailableException("Google syntax analysis failed: " + e.getMessage(), e);
         }
         if (response == null || response.tokens() == null) {
-            throw new ServiceUnavailableException(
-                    "The language service returned an unexpected answer. Please try again later.", null);
+            throw new ServiceUnavailableException("Google syntax analysis returned no tokens", null);
         }
         return response.tokens().stream().map(TokenDto::toToken).toList();
     }

@@ -73,7 +73,8 @@
                th:value="${result.toxicity}"></meter>
         <span th:text="${#numbers.formatDecimal(result.toxicity, 1, 'NONE', 1, 'POINT') + '%'}"></span>
       </th:block>
-      <span class="muted" th:if="${result.toxicity == null}">Not available right now</span>
+      <span class="muted" th:if="${result.toxicity == null}"
+            th:text="${result.source.name() == 'LOCAL' ? 'Needs a Google API key' : 'Not available right now'}"></span>
     </div>
   </section>
 
@@ -81,6 +82,8 @@
     <h2 id="tree-title">Syntax tree of your sentence</h2>
     <div class="tree-scroll" id="tree" tabindex="0" role="region" aria-labelledby="tree-title"
          th:attr="data-tree=${treeJson}"></div>
+    <p class="muted" th:if="${result.source.name() == 'LOCAL'}">Analyzed with the built-in tagger, so the tree is an approximation.</p>
+    <p class="muted" th:if="${result.source.name() == 'LOCAL_AFTER_FAILURE'}">Google could not analyze this, so the built-in tagger was used. The tree is an approximation.</p>
   </section>
 </main>
 </body>

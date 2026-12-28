@@ -16,6 +16,9 @@
 
 	<properties>
 		<java.version>21</java.version>
+		<opennlp.version>3.0.1</opennlp.version>
+		<!-- The file names in LocalTagger contain this version -->
+		<opennlp-models.version>1.4.0</opennlp-models.version>
 	</properties>
 
 	<dependencies>
@@ -30,6 +33,26 @@
 		<dependency>
 			<groupId>com.github.ben-manes.caffeine</groupId>
 			<artifactId>caffeine</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-runtime</artifactId>
+			<version>${opennlp.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-sentdetect-en</artifactId>
+			<version>${opennlp-models.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-tokenizer-en</artifactId>
+			<version>${opennlp-models.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-pos-en</artifactId>
+			<version>${opennlp-models.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

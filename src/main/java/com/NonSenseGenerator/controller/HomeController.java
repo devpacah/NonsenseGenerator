@@ -1,6 +1,5 @@
 package com.NonSenseGenerator.controller;
 
-import com.NonSenseGenerator.client.ServiceUnavailableException;
 import com.NonSenseGenerator.model.AnalysisResult;
 import com.NonSenseGenerator.model.GenerationType;
 import com.NonSenseGenerator.model.Template;
@@ -69,9 +68,6 @@ public class HomeController {
             model.addAttribute("treeJson", jsonMapper.writeValueAsString(result.syntaxTree()));
         } catch (UserInputException e) {
             showError(model, response, HttpStatus.BAD_REQUEST, e.getMessage());
-        } catch (ServiceUnavailableException e) {
-            logger.error("{} Cause: {}", e.getMessage(), String.valueOf(e.getCause()));
-            showError(model, response, HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
         } catch (RuntimeException e) {
             logger.error("Unexpected error", e);
             showError(model, response, HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Please try again.");

@@ -48,22 +48,18 @@ class NaturalLanguageClientTest {
     }
 
     @Test
-    void hidesDetailsWhenSyntaxAnalysisFails() {
+    void reportsAFailedSyntaxAnalysis() {
         server.expect(requestTo(SYNTAX))
                 .andRespond(withStatus(HttpStatus.BAD_REQUEST).body("API key not valid"));
 
         assertThatThrownBy(() -> client.analyzeSyntax("Cats sit"))
-                .isInstanceOf(ServiceUnavailableException.class)
-                .hasMessageContaining("unavailable")
-                .hasMessageNotContaining("key");
+                .isInstanceOf(ServiceUnavailableException.class);
     }
 
     @Test
-    void explainsAMissingKeyWithoutCallingGoogle() {
-        assertThatThrownBy(() -> new NaturalLanguageClient(builder.build(), "").analyzeSyntax("Cats sit"))
-                .isInstanceOf(ServiceUnavailableException.class)
-                .hasMessageContaining("GOOGLE_API_KEY");
-        server.verify();
+    void isConfiguredOnlyWithAKey() {
+        assertThat(client.isConfigured()).isTrue();
+        assertThat(new NaturalLanguageClient(builder.build(), " ").isConfigured()).isFalse();
     }
 
     @Test
