@@ -11,12 +11,32 @@ Everything is available in **English and Italian**.
 
 It started as a university project for a Software Engineering course.
 
-## Requirements
+## Download
 
-- Java 21 or newer (Maven is included through the `mvnw` wrapper), or Docker
-- Optional: a Google Cloud API key with the [Natural Language API](https://cloud.google.com/natural-language) enabled
+Get the file for your computer from the **[latest release](https://github.com/devpacah/NonsenseGenerator/releases/latest)**.
+Nothing else has to be installed.
 
-## Run it
+| Computer | File | How to start it |
+|---|---|---|
+| Windows | `windows-x64.zip` | Right-click, **Extract All**, then open `NonsenseGenerator.exe` in the folder |
+| Mac, Apple chip (M1 or newer) | `mac-arm64.zip` | Unzip, then open `NonsenseGenerator` |
+| Mac, Intel processor | `mac-x64.zip` | Unzip, then open `NonsenseGenerator` |
+| Linux | `linux-x64.tar.gz` | Unpack, then run `NonsenseGenerator/bin/NonsenseGenerator` |
+
+Your browser opens with the application. A small window shows that it is running; close it to stop.
+
+The first time, Windows and macOS show a warning, because the application is not signed:
+
+- **Windows:** click **More info**, then **Run anyway**.
+- **macOS:** try to open it once and dismiss the message. Then go to **System Settings → Privacy & Security**,
+  scroll down and click **Open Anyway**.
+
+If you have Java 21 or newer, you can also download the `.jar` file, run it with
+`java -jar NonSenseGenerator-2.1.0.jar` and open http://localhost:8080.
+
+## Run it from the source code
+
+You need Java 21 or newer (Maven is included through the `mvnw` wrapper), or Docker.
 
 **Linux and macOS**
 
@@ -113,6 +133,19 @@ they are accepted without a check.
 ```
 
 The tests replace the external services, so they need neither a key nor those services.
+
+## Publish a new version
+
+1. Change the version in `pom.xml`, commit it and push it.
+2. Push a tag with the same version:
+
+```bash
+git tag v2.2.0
+git push origin v2.2.0
+```
+
+GitHub then builds the packages for all systems, tries each one out and adds them to the Releases page.
+`packaging/package.sh` builds the package for your own system.
 
 ## Built with
 

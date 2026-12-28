@@ -1,0 +1,107 @@
+name: Release
+
+# A tag such as v2.1.0 builds the packages and publishes them on the Releases page.
+# Starting it by hand only builds and tests them.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - run: ./mvnw -B verify
+      - name: Check that the tag matches the version in pom.xml
+        if: github.ref_type == 'tag'
+        run: test -f "target/NonSenseGenerator-${GITHUB_REF_NAME#v}.jar"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: target/NonSenseGenerator-*.jar
+          if-no-files-found: error
+
+  package:
+    needs: jar
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: target
+      - run: ./packaging/package.sh
+      - name: Start the package and generate a sentence
+        run: |
+          cd target/packages
+          case $RUNNER_OS in
+            Linux) program=NonsenseGenerator/bin/NonsenseGenerator ;;
+            macOS) program=NonsenseGenerator.app/Contents/MacOS/NonsenseGenerator ;;
+            Windows) program=NonsenseGenerator/NonsenseGenerator.exe ;;
+          esac
+          "./$program" > log.txt 2>&1 &
+          for _ in $(seq 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:8080/; then break; fi
+            sleep 1
+          done
+          curl -sS -H 'Accept-Language: en' http://127.0.0.1:8080/ \
+            -d 'text=The angry cat sleeps&generationType=TEMPLATE&template=1&theme=SPACE' \
+            | grep 'id="sentence"' || { cat log.txt; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.os }}
+          path: |
+            target/packages/*.zip
+            target/packages/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Pick the file for your computer, unzip it and open **NonsenseGenerator**. Nothing else has to be installed.
+
+          | Computer | File |
+          |---|---|
+          | Windows | `windows-x64.zip` |
+          | Mac with Apple chip (M1 or newer) | `mac-arm64.zip` |
+          | Mac with Intel processor | `mac-x64.zip` |
+          | Linux | `linux-x64.tar.gz` |
+          | Any computer with Java 21 or newer | `.jar` |
+
+          Windows and macOS warn about the application the first time, because it is not signed. The
+          README explains how to open it.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" files/* --title "Nonsense Generator ${GITHUB_REF_NAME#v}" --notes-file notes.md
