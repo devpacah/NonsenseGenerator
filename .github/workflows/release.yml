@@ -33,6 +33,7 @@ jobs:
   package:
     needs: jar
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
@@ -51,6 +52,8 @@ jobs:
           path: target
       - run: ./packaging/package.sh
       - name: Start the package and generate a sentence
+        env:
+          APP_BROWSER: "false" # a real browser would keep the application running
         run: |
           cd target/packages
           case $RUNNER_OS in
@@ -72,6 +75,7 @@ jobs:
             if ! curl -s -o /dev/null http://127.0.0.1:8080/app/name; then echo "It stopped"; exit 0; fi
             sleep 8 # asking counts as activity, so ask rarely
           done
+          cat log.txt
           exit 1
       - uses: actions/upload-artifact@v7
         with:
