@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}"></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" th:href="@{/styles/main.css}">
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"
+          integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
+          crossorigin="anonymous"></script>
+  <script defer th:src="@{/js/page.js}"></script>
+  <script defer th:src="@{/js/tree.js}"></script>
+</head>
+<body>
+<header class="page-header" th:fragment="header(page)">
+  <div class="bar">
+    <nav th:aria-label="#{nav.label}">
+      <a th:href="@{/}" th:text="#{nav.generator}" th:attr="aria-current=${page == 'generator' ? 'page' : null}"></a>
+      <a th:href="@{/game}" th:text="#{nav.game}" th:attr="aria-current=${page == 'game' ? 'page' : null}"></a>
+    </nav>
+    <nav th:aria-label="#{language.label}" th:with="base=${page == 'game' ? '/game' : '/'}">
+      <a th:href="@{${base}(lang='en')}" lang="en" th:attr="aria-current=${#locale.language != 'it' ? 'true' : null}">English</a>
+      <a th:href="@{${base}(lang='it')}" lang="it" th:attr="aria-current=${#locale.language == 'it' ? 'true' : null}">Italiano</a>
+    </nav>
+  </div>
+  <h1 th:text="#{app.title}"></h1>
+  <img th:src="@{/icons/dices.png}" alt="">
+</header>
+
+<!--/* The pieces of a sentence; filled-in words are bold. Everything is escaped. */-->
+<th:block th:fragment="segments(sentence)"><th:block th:each="s : ${sentence.segments}"><b th:if="${s.highlighted}" th:text="${s.text}"></b><th:block th:unless="${s.highlighted}" th:text="${s.text}"></th:block></th:block></th:block>
+
+<button th:fragment="copy" class="secondary" type="button" id="copy" hidden
+        th:text="#{copy.button}" th:data-done="#{copy.done}" th:data-failed="#{copy.failed}"></button>
+
+<div th:fragment="tree(json)" class="tree-scroll" id="tree" tabindex="0" role="region" aria-labelledby="tree-title"
+     th:attr="data-tree=${json},data-no-library=#{tree.no-library}"></div>
+</body>
+</html>

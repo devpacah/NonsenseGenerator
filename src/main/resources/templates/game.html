@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{nav.game} + ' · ' + #{app.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header('game')}"></header>
+
+<main>
+  <p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+  <!-- 1. Choose a text -->
+  <th:block th:if="${puzzle == null and solution == null}">
+    <p th:text="#{game.intro}"></p>
+    <form th:action="@{/game/play}" method="post">
+      <div class="field">
+        <label for="text" th:text="#{game.text}"></label>
+        <textarea id="text" name="text" rows="7" required aria-describedby="char-count"
+                  th:placeholder="#{game.placeholder}" th:attr="maxlength=${maxLength}" th:text="${text}"></textarea>
+        <span class="counter" id="char-count" th:text="${(text == null ? 0 : #strings.length(text)) + '/' + maxLength}"></span>
+      </div>
+      <div class="field narrow">
+        <label for="blanks" th:text="#{game.blanks(${maxBlanks})}"></label>
+        <input id="blanks" name="blanks" type="number" min="1" required th:max="${maxBlanks}" th:value="${blanks}">
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit" th:text="#{game.start}"></button>
+        <button class="secondary" type="submit" name="story" value="true" formnovalidate th:text="#{game.story}"></button>
+      </div>
+    </form>
+  </th:block>
+
+  <!-- 2. Ask for the words -->
+  <section class="result" aria-labelledby="play-title" th:if="${puzzle}">
+    <h2 id="play-title" th:text="#{game.play.title}"></h2>
+    <p class="muted" th:text="#{game.play.hint}"></p>
+    <form th:action="@{/game/result}" method="post" autocomplete="off">
+      <input type="hidden" name="text" th:value="${puzzle.text}">
+      <div class="prompts">
+        <div class="field" th:each="prompt, i : ${puzzle.prompts}">
+          <input type="hidden" name="token" th:value="${prompt.token}">
+          <label th:for="${'answer' + i.index}">
+            <span th:text="${i.count} + '. ' + #{${prompt.description[0]}}"></span>
+            <span class="form" th:if="${#lists.size(prompt.description) > 1}"><th:block
+                th:each="code, c : ${prompt.description}" th:unless="${c.first}"
+                th:text="#{${code}} + (${c.last} ? '' : ', ')"></th:block></span>
+          </label>
+          <input type="text" name="answer" required th:id="${'answer' + i.index}" th:attr="maxlength=${maxAnswerLength}"
+                 th:value="${answers != null and i.index < #lists.size(answers) ? answers[i.index] : ''}">
+        </div>
+      </div>
+      <button class="primary" type="submit" th:text="#{game.finish}"></button>
+    </form>
+  </section>
+
+  <!-- 3. Show the result -->
+  <section class="result" aria-labelledby="result-title" th:if="${solution}">
+    <h2 id="result-title" th:text="#{game.result.title}"></h2>
+    <p class="sentence story" id="sentence"><th:block th:replace="~{fragments :: segments(${solution.filled})}"></th:block></p>
+    <form class="actions" th:action="@{/game/play}" method="post">
+      <input type="hidden" name="text" th:value="${text}">
+      <input type="hidden" name="blanks" th:value="${blanks}">
+      <button class="secondary" type="submit" th:text="#{game.again}"></button>
+      <a class="secondary button" th:href="@{/game}" th:text="#{game.new}"></a>
+      <button th:replace="~{fragments :: copy}"></button>
+    </form>
+    <details>
+      <summary th:text="#{game.original}"></summary>
+      <h3 th:text="#{game.original.title}"></h3>
+      <p class="story"><th:block th:replace="~{fragments :: segments(${solution.original})}"></th:block></p>
+      <h3 id="tree-title" th:text="#{game.tree.title}"></h3>
+      <div th:replace="~{fragments :: tree(${treeJson})}"></div>
+      <p class="muted" th:text="#{tree.local}"></p>
+    </details>
+  </section>
+</main>
+</body>
+</html>

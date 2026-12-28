@@ -1,6 +1,7 @@
 package com.NonSenseGenerator.service;
 
 import com.NonSenseGenerator.client.DictionaryClient;
+import com.NonSenseGenerator.model.Language;
 import com.NonSenseGenerator.model.Token;
 import org.springframework.stereotype.Component;
 
@@ -21,24 +22,26 @@ public class SentenceValidator {
         this.dictionary = dictionary;
     }
 
-    public void validate(List<Token> tokens) {
+    public void validate(List<Token> tokens, Language language) {
         boolean hasNoun = tokens.stream().anyMatch(token -> token.tag().equals("NOUN"));
         boolean hasVerb = tokens.stream().anyMatch(token -> token.tag().equals("VERB"));
         if (!hasNoun && !hasVerb) {
-            throw new UserInputException("The sentence must contain at least one noun and one verb");
+            throw new UserInputException("error.no-noun-and-verb");
         }
         if (!hasNoun) {
-            throw new UserInputException("The sentence must contain a noun");
+            throw new UserInputException("error.no-noun");
         }
         if (!hasVerb) {
-            throw new UserInputException("The sentence must contain a verb");
+            throw new UserInputException("error.no-verb");
         }
 
+        if (language != Language.ENGLISH) {
+            return; // the dictionary only knows English
+        }
         List<String> unknown = findUnknownWords(tokens.stream()
                 .filter(SentenceValidator::needsLookup).map(Token::text).distinct().toList());
         if (!unknown.isEmpty()) {
-            throw new UserInputException((unknown.size() == 1 ? "Unknown word: " : "Unknown words: ")
-                    + String.join(", ", unknown));
+            throw new UserInputException("error.unknown-words", String.join(", ", unknown));
         }
     }
 

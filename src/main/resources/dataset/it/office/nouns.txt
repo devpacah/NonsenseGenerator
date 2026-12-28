@@ -1,0 +1,35 @@
+riunione|f
+stampante|f
+stagista|m
+fattura|f
+scadenza|f
+direttore|m
+foglio di calcolo|m|fogli di calcolo
+macchinetta del caffè|f|macchinette del caffè
+tastiera|f
+bilancio|m
+presentazione|f
+calendario|m
+sedia|f
+consulente|m
+password|f
+relazione|f
+lavagna|f
+email|f
+scrivania|f
+contratto|m
+pausa pranzo|f|pause pranzo
+fotocopiatrice|f
+strategia|f
+collega|m
+badge|m|badge
+graffetta|f
+cartella|f
+cavo|m
+promozione|f
+panino|m
+ufficio|m
+telefono|m
+cliente|m
+progetto|m
+spillatrice|f

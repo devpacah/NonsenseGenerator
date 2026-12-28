@@ -1,5 +1,7 @@
 package com.NonSenseGenerator.client;
 
+import com.NonSenseGenerator.model.Gender;
+import com.NonSenseGenerator.model.Language;
 import com.NonSenseGenerator.model.Token;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,11 +36,11 @@ public class NaturalLanguageClient {
     }
 
     /** Splits the text into tokens with their part of speech and place in the sentence. */
-    public List<Token> analyzeSyntax(String text) {
+    public List<Token> analyzeSyntax(String text, Language language) {
         SyntaxResponse response;
         try {
             response = post("/v1/documents:analyzeSyntax",
-                    Map.of("document", document(text), "encodingType", "UTF8"), SyntaxResponse.class);
+                    Map.of("document", document(text, language), "encodingType", "UTF8"), SyntaxResponse.class);
         } catch (RestClientException e) {
             throw new ServiceUnavailableException("Google syntax analysis failed: " + e.getMessage(), e);
         }
@@ -49,10 +51,10 @@ public class NaturalLanguageClient {
     }
 
     /** Toxicity as a percentage, or empty if it could not be determined. Never fails the request. */
-    public OptionalDouble analyzeToxicity(String text) {
+    public OptionalDouble analyzeToxicity(String text, Language language) {
         try {
             ModerationResponse response = post("/v1/documents:moderateText",
-                    Map.of("document", document(text)), ModerationResponse.class);
+                    Map.of("document", document(text, language)), ModerationResponse.class);
             if (response != null && response.moderationCategories() != null) {
                 return response.moderationCategories().stream()
                         .filter(category -> "Toxic".equals(category.name()) && category.confidence() != null)
@@ -75,8 +77,8 @@ public class NaturalLanguageClient {
                 .body(responseType);
     }
 
-    private static Map<String, String> document(String text) {
-        return Map.of("type", "PLAIN_TEXT", "content", text, "language", "en");
+    private static Map<String, String> document(String text, Language language) {
+        return Map.of("type", "PLAIN_TEXT", "content", text, "language", language.code());
     }
 
     // The parts of Google's JSON that we use.
@@ -94,14 +96,24 @@ public class NaturalLanguageClient {
                     lemma == null ? "" : lemma,
                     partOfSpeech == null || partOfSpeech.tag() == null ? "UNKNOWN" : partOfSpeech.tag(),
                     head,
-                    dependencyEdge == null || dependencyEdge.label() == null ? "UNKNOWN" : dependencyEdge.label());
+                    dependencyEdge == null || dependencyEdge.label() == null ? "UNKNOWN" : dependencyEdge.label(),
+                    partOfSpeech != null && "PROPER".equals(partOfSpeech.proper()),
+                    partOfSpeech == null ? null : toGender(partOfSpeech.gender()), -1);
+        }
+
+        private static Gender toGender(String gender) {
+            return switch (gender) {
+                case "MASCULINE" -> Gender.MASCULINE;
+                case "FEMININE" -> Gender.FEMININE;
+                case null, default -> null;
+            };
         }
     }
 
     record TextDto(String content) {
     }
 
-    record PartOfSpeechDto(String tag) {
+    record PartOfSpeechDto(String tag, String proper, String gender) {
     }
 
     record EdgeDto(Integer headTokenIndex, String label) {

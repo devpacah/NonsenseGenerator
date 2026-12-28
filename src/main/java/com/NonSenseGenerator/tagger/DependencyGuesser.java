@@ -60,7 +60,14 @@ final class DependencyGuesser {
         return switch (tags.get(i)) {
             case "DET" -> toNoun(i, "DET");
             case "NUM" -> toNoun(i, "NUM");
-            case "ADJ" -> nounAfter(i) >= 0 ? toNoun(i, "AMOD") : new Link(nearestVerb(i), "ACOMP");
+            case "ADJ" -> {
+                if (nounAfter(i) >= 0) {
+                    yield toNoun(i, "AMOD");
+                }
+                // in Italian most adjectives follow their noun
+                yield i > 0 && (tags.get(i - 1).equals("NOUN") || tags.get(i - 1).equals("PROPN"))
+                        ? new Link(i - 1, "AMOD") : new Link(nearestVerb(i), "ACOMP");
+            }
             case "NOUN", "PROPN", "PRON" -> linkNominal(i);
             case "ADV" -> i + 1 < tags.size() && tags.get(i + 1).equals("ADJ")
                     ? new Link(i + 1, "ADVMOD") : new Link(nearestVerb(i), "ADVMOD");

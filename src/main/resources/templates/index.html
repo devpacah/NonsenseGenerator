@@ -1,89 +1,75 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nonsense Generator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
-  <link rel="stylesheet" th:href="@{/styles/main.css}">
-  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"
-          integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
-          crossorigin="anonymous"></script>
-  <script defer th:src="@{/js/form.js}"></script>
-  <script defer th:src="@{/js/tree.js}"></script>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{app.title})}"></head>
 <body>
-<header class="page-header">
-  <h1>Nonsense Generator</h1>
-  <img th:src="@{/icons/dices.png}" alt="">
-</header>
+<header th:replace="~{fragments :: header('generator')}"></header>
 
 <main>
   <p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-  <form id="generate-form" th:action="@{/}" method="post">
+  <form id="generate-form" th:action="@{/} + '#result'" method="post">
     <div class="field">
-      <label for="text">Your sentence</label>
-      <textarea id="text" name="text" rows="4" required
-                aria-describedby="char-count"
-                placeholder="The cat sleeps on the warm roof"
-                th:attr="maxlength=${maxLength}"
-                th:text="${text}"></textarea>
+      <label for="text" th:text="#{form.text}"></label>
+      <textarea id="text" name="text" rows="4" required aria-describedby="char-count"
+                th:placeholder="#{form.placeholder}" th:attr="maxlength=${maxLength}" th:text="${text}"></textarea>
       <span class="counter" id="char-count" th:text="${(text == null ? 0 : #strings.length(text)) + '/' + maxLength}"></span>
     </div>
 
-    <fieldset class="types">
-      <legend>How to scramble it</legend>
-      <label>
-        <input type="radio" name="generationType" value="TEMPLATE" th:checked="${selectedType.name() == 'TEMPLATE'}">
-        <span>Template</span>
-      </label>
-      <label>
-        <input type="radio" name="generationType" value="DYNAMIC" th:checked="${selectedType.name() == 'DYNAMIC'}">
-        <span>Dynamic</span>
+    <fieldset class="choices">
+      <legend th:text="#{form.type}"></legend>
+      <label th:each="type : ${ {'TEMPLATE', 'DYNAMIC'} }">
+        <input type="radio" name="generationType" th:value="${type}" th:checked="${selectedType.name() == type}">
+        <span th:text="#{${'form.type.' + type}}"></span>
       </label>
     </fieldset>
 
     <div class="field" id="template-field" th:hidden="${selectedType.name() != 'TEMPLATE'}">
-      <label for="template">Template</label>
+      <label for="template" th:text="#{form.template}"></label>
       <select id="template" name="template" aria-describedby="template-preview">
-        <option th:each="t, i : ${templates}"
-                th:value="${t.name()}"
-                th:text="${i.count + '. ' + #strings.abbreviate(t.preview, 45)}"
-                th:attr="data-preview=${t.preview}"
-                th:selected="${t == selectedTemplate}"></option>
+        <option th:each="t : ${templates}" th:value="${t.id}"
+                th:text="${t.id + '. ' + #strings.abbreviate(t.preview, 45)}"
+                th:attr="data-preview=${t.preview}" th:selected="${t.id == selectedTemplate}"></option>
       </select>
-      <p class="preview" id="template-preview" th:text="${selectedTemplate.preview}"></p>
+      <p class="preview" id="template-preview"></p>
     </div>
 
-    <button class="primary" type="submit" id="generate">Generate</button>
+    <fieldset class="choices">
+      <legend th:text="#{form.theme}"></legend>
+      <label th:each="theme : ${themes}">
+        <input type="radio" name="theme" th:value="${theme.name()}" th:checked="${theme == selectedTheme}">
+        <span th:text="#{${'theme.' + theme.name()}}"></span>
+      </label>
+    </fieldset>
+
+    <button class="primary" type="submit" th:text="#{form.submit}" th:data-loading="#{form.loading}"></button>
   </form>
 
-  <section class="result" aria-labelledby="result-title" th:if="${result}">
-    <h2 id="result-title">Your nonsense</h2>
-    <p class="sentence" id="sentence"><th:block th:each="s : ${result.sentence.segments}"><b th:if="${s.highlighted}" th:text="${s.text}"></b><th:block th:unless="${s.highlighted}" th:text="${s.text}"></th:block></th:block></p>
-    <button class="secondary" type="button" id="copy" hidden>Copy</button>
+  <section class="result" id="result" aria-labelledby="result-title" th:if="${result}">
+    <h2 id="result-title" th:text="#{result.title}"></h2>
+    <p class="sentence" id="sentence"><th:block th:replace="~{fragments :: segments(${result.sentence})}"></th:block></p>
+    <div class="actions">
+      <button class="secondary" type="submit" form="generate-form"
+              th:text="#{result.again}" th:data-loading="#{form.loading}"></button>
+      <button th:replace="~{fragments :: copy}"></button>
+    </div>
 
     <div class="toxicity">
-      <span id="toxicity-label">Toxicity</span>
+      <span id="toxicity-label" th:text="#{result.toxicity}"></span>
       <th:block th:if="${result.toxicity != null}">
         <meter min="0" max="100" low="40" high="75" optimum="0" aria-labelledby="toxicity-label"
                th:value="${result.toxicity}"></meter>
         <span th:text="${#numbers.formatDecimal(result.toxicity, 1, 'NONE', 1, 'POINT') + '%'}"></span>
       </th:block>
       <span class="muted" th:if="${result.toxicity == null}"
-            th:text="${result.source.name() == 'LOCAL' ? 'Needs a Google API key' : 'Not available right now'}"></span>
+            th:text="${result.source.name() == 'LOCAL'} ? #{result.toxicity.no-key} : #{result.toxicity.failed}"></span>
     </div>
   </section>
 
-  <section class="tree" aria-labelledby="tree-title" th:if="${treeJson}">
-    <h2 id="tree-title">Syntax tree of your sentence</h2>
-    <div class="tree-scroll" id="tree" tabindex="0" role="region" aria-labelledby="tree-title"
-         th:attr="data-tree=${treeJson}"></div>
-    <p class="muted" th:if="${result.source.name() == 'LOCAL'}">Analyzed with the built-in tagger, so the tree is an approximation.</p>
-    <p class="muted" th:if="${result.source.name() == 'LOCAL_AFTER_FAILURE'}">Google could not analyze this, so the built-in tagger was used. The tree is an approximation.</p>
+  <section class="tree" aria-labelledby="tree-title" th:if="${result}">
+    <h2 id="tree-title" th:text="#{tree.title}"></h2>
+    <div th:replace="~{fragments :: tree(${treeJson})}"></div>
+    <p class="muted" th:if="${result.source.name() == 'LOCAL'}" th:text="#{tree.local}"></p>
+    <p class="muted" th:if="${result.source.name() == 'LOCAL_AFTER_FAILURE'}" th:text="#{tree.failure}"></p>
   </section>
 </main>
 </body>

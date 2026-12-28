@@ -1,5 +1,7 @@
 package com.NonSenseGenerator.tagger;
 
+import com.NonSenseGenerator.model.Gender;
+import com.NonSenseGenerator.model.Language;
 import com.NonSenseGenerator.model.Token;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,6 +15,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class LocalTaggerTest {
 
@@ -31,7 +34,7 @@ class LocalTaggerTest {
             I don't like cold coffee           | PRON VERB VERB ADJ NOUN
             """)
     void tagsWordsLikeGoogle(String text, String expected) {
-        assertThat(tagger.analyze(text).stream().map(Token::tag).collect(Collectors.joining(" ")))
+        assertThat(tagger.analyze(text, Language.ENGLISH).stream().map(Token::tag).collect(Collectors.joining(" ")))
                 .isEqualTo(expected);
     }
 
@@ -42,23 +45,55 @@ class LocalTaggerTest {
             my dog is very happy            | my>dog dog>is is>is very>happy happy>is
             """)
     void linksWordsToTheirHead(String text, String expected) {
-        List<Token> tokens = tagger.analyze(text);
+        List<Token> tokens = tagger.analyze(text, Language.ENGLISH);
         assertThat(tokens.stream().map(token -> token.text() + ">" + tokens.get(token.head()).text())
                 .collect(Collectors.joining(" "))).isEqualTo(expected);
     }
 
     @Test
     void givesEverySentenceItsOwnRoot() {
-        List<Token> tokens = tagger.analyze("Dogs jumped over the fence. The cat sleeps on the roof.");
+        List<Token> tokens = tagger.analyze("Dogs jumped over the fence. The cat sleeps on the roof.", Language.ENGLISH);
 
         assertThat(tokens).filteredOn(token -> token.label().equals("ROOT"))
                 .extracting(Token::text).containsExactly("jumped", "sleeps");
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            Two dogs chased three mice       | ENGLISH | two dog chase three mouse
+            The women were running           | ENGLISH | the woman be run
+            He greeted the noisy ducks       | ENGLISH | he greet the noisy duck
+            He drank cold milk               | ENGLISH | he drink cold milk
+            Le ragazze corrono               | ITALIAN | il ragazza correre
+            Le ragazze stanche dormivano     | ITALIAN | il ragazza stanco dormire
+            I cani hanno inseguito le torte  | ITALIAN | il cane avere inseguire il torta
+            """)
+    void findsTheBaseForm(String text, Language language, String expected) {
+        assertThat(tagger.analyze(text, language).stream().map(Token::lemma).collect(Collectors.joining(" ")))
+                .isEqualTo(expected);
+    }
+
+    @Test
+    void findsTheGenderOfItalianNouns() {
+        List<Token> tokens = tagger.analyze("La vecchia nave porta il problema verso l'isola", Language.ITALIAN);
+
+        assertThat(tokens).filteredOn(token -> token.tag().equals("NOUN")).extracting(Token::text, Token::gender)
+                .containsExactly(tuple("nave", Gender.FEMININE), tuple("problema", Gender.MASCULINE),
+                        tuple("isola", Gender.FEMININE));
+    }
+
+    @Test
+    void knowsWhereEveryWordStarts() {
+        String text = "  L'amica dorme.\n\nIl gatto  mangia!";
+
+        assertThat(tagger.analyze(text, Language.ITALIAN)).isNotEmpty()
+                .allSatisfy(token -> assertThat(text.substring(token.start())).startsWith(token.text()));
+    }
+
     @Test
     void acceptsTextThatIsNotASentence() {
         for (String text : List.of("?!", "42", "<img src=x onerror=alert(1)>", "🎲 🎲", "a")) {
-            assertThat(tagger.analyze(text)).as(text).isNotEmpty();
+            assertThat(tagger.analyze(text, Language.ENGLISH)).as(text).isNotEmpty();
         }
     }
 

@@ -5,7 +5,7 @@ if (container) {
   if (window.d3) {
     drawTree(JSON.parse(container.dataset.tree));
   } else {
-    container.textContent = 'The tree could not be drawn because the D3 library did not load.';
+    container.textContent = container.dataset.noLibrary;
   }
 }
 
@@ -24,7 +24,7 @@ function drawTree(data) {
     .attr('height', height)
     .attr('viewBox', [-16, top - rowHeight * 0.75, width, height])
     .attr('role', 'img')
-    .attr('aria-label', 'Syntax tree: ' + root.descendants().map(d => `${d.data.content} (${d.data.label})`).join(', '));
+    .attr('aria-label', root.descendants().map(d => `${d.data.content} (${d.data.label})`).join(', '));
 
   svg.append('g').selectAll('path').data(root.links()).join('path')
     .attr('class', 'link')

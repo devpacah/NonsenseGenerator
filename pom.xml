@@ -17,7 +17,7 @@
 	<properties>
 		<java.version>21</java.version>
 		<opennlp.version>3.0.1</opennlp.version>
-		<!-- The file names in LocalTagger contain this version -->
+		<!-- The file names in LanguageModels contain this version -->
 		<opennlp-models.version>1.4.0</opennlp-models.version>
 	</properties>
 
@@ -52,6 +52,31 @@
 		<dependency>
 			<groupId>org.apache.opennlp</groupId>
 			<artifactId>opennlp-models-pos-en</artifactId>
+			<version>${opennlp-models.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-lemmatizer-en</artifactId>
+			<version>${opennlp-models.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-sentdetect-it</artifactId>
+			<version>${opennlp-models.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-tokenizer-it</artifactId>
+			<version>${opennlp-models.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-pos-it</artifactId>
+			<version>${opennlp-models.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.opennlp</groupId>
+			<artifactId>opennlp-models-lemmatizer-it</artifactId>
 			<version>${opennlp-models.version}</version>
 		</dependency>
 		<dependency>

@@ -3,6 +3,7 @@ package com.NonSenseGenerator.service;
 import com.NonSenseGenerator.client.NaturalLanguageClient;
 import com.NonSenseGenerator.client.ServiceUnavailableException;
 import com.NonSenseGenerator.model.AnalysisSource;
+import com.NonSenseGenerator.model.Language;
 import com.NonSenseGenerator.model.Token;
 import com.NonSenseGenerator.tagger.LocalTagger;
 import org.slf4j.Logger;
@@ -31,15 +32,15 @@ public class SentenceAnalyzer {
     public record Analysis(List<Token> tokens, AnalysisSource source) {
     }
 
-    public Analysis analyze(String text) {
+    public Analysis analyze(String text, Language language) {
         if (!google.isConfigured()) {
-            return new Analysis(localTagger.analyze(text), AnalysisSource.LOCAL);
+            return new Analysis(localTagger.analyze(text, language), AnalysisSource.LOCAL);
         }
         try {
-            return new Analysis(google.analyzeSyntax(text), AnalysisSource.GOOGLE);
+            return new Analysis(google.analyzeSyntax(text, language), AnalysisSource.GOOGLE);
         } catch (ServiceUnavailableException e) {
             logger.warn("Using the built-in tagger instead. {}", e.getMessage());
-            return new Analysis(localTagger.analyze(text), AnalysisSource.LOCAL_AFTER_FAILURE);
+            return new Analysis(localTagger.analyze(text, language), AnalysisSource.LOCAL_AFTER_FAILURE);
         }
     }
 }

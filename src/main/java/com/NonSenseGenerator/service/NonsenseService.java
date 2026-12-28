@@ -1,15 +1,17 @@
 package com.NonSenseGenerator.service;
 
 import com.NonSenseGenerator.client.NaturalLanguageClient;
+import com.NonSenseGenerator.generation.Dataset;
 import com.NonSenseGenerator.generation.DynamicGenerator;
+import com.NonSenseGenerator.generation.Template;
 import com.NonSenseGenerator.generation.TemplateGenerator;
 import com.NonSenseGenerator.generation.WordBag;
-import com.NonSenseGenerator.generation.WordPicker;
 import com.NonSenseGenerator.model.AnalysisResult;
 import com.NonSenseGenerator.model.AnalysisSource;
 import com.NonSenseGenerator.model.GeneratedSentence;
 import com.NonSenseGenerator.model.GenerationType;
-import com.NonSenseGenerator.model.Template;
+import com.NonSenseGenerator.model.Language;
+import com.NonSenseGenerator.model.Theme;
 import com.NonSenseGenerator.model.Token;
 import org.springframework.stereotype.Service;
 
@@ -28,47 +30,46 @@ public class NonsenseService {
     private final TemplateGenerator templateGenerator;
     private final DynamicGenerator dynamicGenerator;
     private final SyntaxTreeBuilder treeBuilder;
-    private final WordPicker wordPicker;
+    private final Dataset dataset;
 
     public NonsenseService(SentenceAnalyzer analyzer, NaturalLanguageClient languageClient,
-                           SentenceValidator validator,
-                           TemplateGenerator templateGenerator, DynamicGenerator dynamicGenerator,
-                           SyntaxTreeBuilder treeBuilder, WordPicker wordPicker) {
+                           SentenceValidator validator, TemplateGenerator templateGenerator,
+                           DynamicGenerator dynamicGenerator, SyntaxTreeBuilder treeBuilder, Dataset dataset) {
         this.analyzer = analyzer;
         this.languageClient = languageClient;
         this.validator = validator;
         this.templateGenerator = templateGenerator;
         this.dynamicGenerator = dynamicGenerator;
         this.treeBuilder = treeBuilder;
-        this.wordPicker = wordPicker;
+        this.dataset = dataset;
     }
 
-    /** @param template only used, and then required, for {@link GenerationType#TEMPLATE} */
-    public AnalysisResult process(String text, GenerationType type, Template template) {
+    /** @param templateId only used, and then required, for {@link GenerationType#TEMPLATE} */
+    public AnalysisResult process(String text, GenerationType type, int templateId, Theme theme, Language language) {
         if (text.isBlank()) {
-            throw new UserInputException("Please enter a sentence");
+            throw new UserInputException("error.no-text");
         }
         if (text.length() > MAX_LENGTH) {
-            throw new UserInputException("The text can have at most " + MAX_LENGTH + " characters");
+            throw new UserInputException("error.too-long", MAX_LENGTH);
         }
-        if (type == GenerationType.TEMPLATE && template == null) {
-            throw new UserInputException("Please choose a template");
+        List<Template> templates = dataset.templates(language);
+        if (type == GenerationType.TEMPLATE && (templateId < 1 || templateId > templates.size())) {
+            throw new UserInputException("error.template");
         }
 
-        SentenceAnalyzer.Analysis analysis = analyzer.analyze(text);
+        SentenceAnalyzer.Analysis analysis = analyzer.analyze(text, language);
         List<Token> tokens = analysis.tokens();
-        validator.validate(tokens);
+        validator.validate(tokens, language);
 
-        WordBag words = new WordBag(tokens, wordPicker);
+        WordBag words = new WordBag(tokens, dataset.vocabulary(language, theme));
         GeneratedSentence sentence = switch (type) {
-            case TEMPLATE -> templateGenerator.generate(template, words);
+            case TEMPLATE -> templateGenerator.generate(templates.get(templateId - 1), words);
             case DYNAMIC -> dynamicGenerator.generate(words);
         };
         // Only Google can rate toxicity. If it just failed, asking again would only add another wait.
         OptionalDouble toxicity = analysis.source() == AnalysisSource.GOOGLE
-                ? languageClient.analyzeToxicity(sentence.text()) : OptionalDouble.empty();
-        return new AnalysisResult(sentence,
-                toxicity.isPresent() ? toxicity.getAsDouble() : null,
+                ? languageClient.analyzeToxicity(sentence.text(), language) : OptionalDouble.empty();
+        return new AnalysisResult(sentence, toxicity.isPresent() ? toxicity.getAsDouble() : null,
                 treeBuilder.build(tokens), analysis.source());
     }
 }

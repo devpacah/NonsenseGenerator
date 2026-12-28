@@ -4,6 +4,11 @@ Type a sentence and get nonsense back. The application takes the words of your s
 with its own word lists and builds a new sentence. It also shows the **syntax tree** of what you typed
 and, with a Google API key, a **toxicity score** for what came out.
 
+There is also a **word game**: the application takes words out of a text, someone fills the gaps without
+seeing it, and the result is read out loud. It is a fun way to practice the parts of speech.
+
+Everything is available in **English and Italian**.
+
 It started as a university project for a Software Engineering course.
 
 ## Requirements
@@ -57,11 +62,27 @@ If Google cannot be reached or rejects the key, the built-in tagger takes over.
 
 ## Use it
 
-1. Enter an English sentence of up to 150 characters, with at least one noun and one verb.
+Choose **English** or **Italiano** at the top of the page. This changes the page and the language of the sentences.
+
+### Generator
+
+1. Enter a sentence of up to 150 characters, with at least one noun and one verb.
 2. Choose how to scramble it:
    - **Template** fills one of 10 predefined sentences.
    - **Dynamic** builds a sentence from random grammar rules.
-3. Press **Generate**.
+3. Choose a word theme: space, fantasy or office.
+4. Press **Generate**, and **Try again** for another sentence from the same words.
+
+Your words are changed to fit the new sentence: "chased" can become "chase" or "chases", and "gatto nero"
+can become "gatti neri".
+
+### Word game
+
+1. Paste a text of up to 1500 characters, or let the application pick a story.
+2. Hand the device to the player, who enters the words that are asked for.
+3. Read the result. The original and its syntax tree are one click away.
+
+The word game never uses Google, and no text is stored.
 
 ## How it works
 
@@ -70,13 +91,20 @@ If Google cannot be reached or rejects the key, the built-in tagger takes over.
 | `controller` | Handles the web page |
 | `service` | Runs the steps of a request, validates the input, builds the syntax tree |
 | `generation` | Creates the sentences |
+| `game` | The word game |
+| `language` | Spelling and grammar rules of English and Italian |
 | `tagger` | Analyzes sentences without Google |
 | `client` | Calls Google and the [Free Dictionary API](https://dictionaryapi.dev) |
 | `model` | Data passed between the parts |
 
-The word lists are in `src/main/resources/dataset`, one word per line.
+The word lists, templates and stories are in `src/main/resources/dataset`, one entry per line. Extra columns
+hold what the rules cannot know, such as the gender of an Italian noun: `mago|m|maghi`.
 
-No external service is required. If the dictionary cannot be reached, words are accepted without a check.
+To add a language, add it to `Language`, write its `LanguageRules`, and add its OpenNLP models, dataset
+folder and `messages` file.
+
+No external service is required. English words are checked in an online dictionary; if it cannot be reached,
+they are accepted without a check.
 
 ## Test it
 

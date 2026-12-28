@@ -1,78 +1,102 @@
 package com.NonSenseGenerator.tagger;
 
+import com.NonSenseGenerator.language.EnglishRules;
+import com.NonSenseGenerator.model.Gender;
+import com.NonSenseGenerator.model.Language;
 import com.NonSenseGenerator.model.Token;
-import opennlp.tools.postag.POSModel;
+import opennlp.tools.lemmatizer.LemmatizerME;
 import opennlp.tools.postag.POSTaggerME;
 import opennlp.tools.sentdetect.SentenceDetectorME;
-import opennlp.tools.sentdetect.SentenceModel;
 import opennlp.tools.tokenize.TokenizerME;
-import opennlp.tools.tokenize.TokenizerModel;
-import org.springframework.core.io.ClassPathResource;
+import opennlp.tools.util.Span;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * Finds the part of speech of every word without any network access, using Apache OpenNLP.
- * The result has the same form and uses the same tags as Google's.
+ * Finds the part of speech and the base form of every word without any network access, using Apache
+ * OpenNLP. The result has the same form and uses the same tags as Google's.
  */
 @Component
 public class LocalTagger {
 
-    private static final String MODEL_FILE = "opennlp-en-ud-ewt-%s-1.4-3.0.1.bin";
     private static final Set<String> FORMS_OF_BE = Set.of(
-            "am", "is", "are", "was", "were", "be", "been", "being", "'m", "'s", "'re");
+            "am", "is", "are", "was", "were", "be", "been", "being", "'m", "'s", "'re",
+            "è", "sono", "sei", "siamo", "siete", "era", "erano", "sarà", "saranno", "fu", "furono");
+    private static final Set<String> NOMINAL = Set.of("NOUN", "PROPN", "PRON");
 
-    // The models can be shared between threads, the tools created from them cannot
-    private final SentenceModel sentenceModel;
-    private final TokenizerModel tokenizerModel;
-    private final POSModel posModel;
+    private final Map<Language, LanguageModels> models = new EnumMap<>(Language.class);
+    private final EnglishRules english = new EnglishRules();
 
     public LocalTagger() throws IOException {
-        try (InputStream sentence = open("sentence"); InputStream tokens = open("tokens"); InputStream pos = open("pos")) {
-            sentenceModel = new SentenceModel(sentence);
-            tokenizerModel = new TokenizerModel(tokens);
-            posModel = new POSModel(pos);
+        for (Language language : Language.values()) {
+            models.put(language, LanguageModels.load(language));
         }
     }
 
-    private static InputStream open(String model) throws IOException {
-        return new ClassPathResource(MODEL_FILE.formatted(model)).getInputStream();
-    }
-
-    public List<Token> analyze(String text) {
-        var tokenizer = new TokenizerME(tokenizerModel);
-        var tagger = new POSTaggerME(posModel);
+    public List<Token> analyze(String text, Language language) {
+        LanguageModels model = models.get(language);
+        var tokenizer = new TokenizerME(model.tokens());
+        var tagger = new POSTaggerME(model.pos());
+        var lemmatizer = new LemmatizerME(model.lemmas());
         List<Token> result = new ArrayList<>();
 
-        for (String sentence : new SentenceDetectorME(sentenceModel).sentDetect(text)) {
-            String[] words = tokenizer.tokenize(sentence);
+        for (Span sentence : new SentenceDetectorME(model.sentence()).sentPosDetect(text)) {
+            String sentenceText = sentence.getCoveredText(text).toString();
+            Span[] spans = tokenizer.tokenizePos(sentenceText);
+            String[] words = Span.spansToStrings(spans, sentenceText);
             String[] tags = tagger.tag(words);
             for (int i = 0; i < tags.length; i++) {
                 tags[i] = cleanTag(words[i], tags[i]);
             }
             recoverMissedVerb(words, tags);
+            String[] lemmas = lemmatizer.lemmatize(words, tags);
 
             List<DependencyGuesser.Link> links = DependencyGuesser.link(List.of(tags));
             int offset = result.size();
             for (int i = 0; i < words.length; i++) {
-                result.add(new Token(words[i], isBe(words[i]) ? "be" : words[i].toLowerCase(Locale.ROOT),
-                        toGoogleTag(tags[i]), offset + links.get(i).head(), links.get(i).label()));
+                String lemma = lemma(words, tags, lemmas, i, language);
+                Gender gender = language == Language.ITALIAN && tags[i].equals("NOUN")
+                        ? ItalianForms.gender(words, i, lemma) : null;
+                result.add(new Token(words[i], lemma, toGoogleTag(tags[i]),
+                        offset + links.get(i).head(), links.get(i).label(),
+                        tags[i].equals("PROPN"), gender, sentence.getStart() + spans[i].getStart()));
             }
         }
         return result;
+    }
+
+    private String lemma(String[] words, String[] tags, String[] lemmas, int i, Language language) {
+        String word = words[i].toLowerCase(Locale.ROOT);
+        String lemma = lemmas[i].toLowerCase(Locale.ROOT);
+        if (language == Language.ENGLISH) {
+            return switch (tags[i]) {
+                case "AUX" -> isBe(word) ? "be" : lemma;
+                case "NOUN" -> english.singular(lemma); // the model misses some, such as "women"
+                case "VERB" -> english.infinitive(lemma);
+                default -> lemma;
+            };
+        }
+        return switch (tags[i]) {
+            case "AUX" -> isBe(word) ? "essere" : lemma;
+            case "NOUN" -> ItalianForms.nounLemma(words, i, lemma);
+            case "ADJ" -> ItalianForms.adjectiveLemma(word, lemma);
+            case "VERB" -> ItalianForms.verbLemma(word, lemma);
+            default -> lemma;
+        };
     }
 
     private static String cleanTag(String word, String tag) {
         if (word.chars().noneMatch(Character::isLetter)) {
             return tag.equals("NUM") ? tag : "PUNCT";
         }
-        // a contraction such as "don't" gets a double tag, AUX+PART
+        // merged words get a double tag: "don't" is AUX+PART, "della" is ADP+DET
         return tag.split("\\+")[0];
     }
 
@@ -87,7 +111,7 @@ public class LocalTagger {
             }
         }
         for (int i = tags.length - 1; i > 0; i--) {
-            if (tags[i].equals("NOUN") && Set.of("NOUN", "PROPN", "PRON").contains(tags[i - 1])) {
+            if (tags[i].equals("NOUN") && NOMINAL.contains(tags[i - 1])) {
                 tags[i] = "VERB";
                 return;
             }

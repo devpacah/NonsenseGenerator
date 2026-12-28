@@ -1,5 +1,6 @@
 package com.NonSenseGenerator.client;
 
+import com.NonSenseGenerator.model.Language;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,20 +32,21 @@ class NaturalLanguageClientTest {
         server.expect(requestTo(SYNTAX))
                 .andExpect(header("X-Goog-Api-Key", "test-key"))
                 .andExpect(jsonPath("$.document.content").value("Cats sit"))
+                .andExpect(jsonPath("$.document.language").value("en"))
                 .andRespond(withSuccess("""
                         {"language": "en", "sentences": [], "tokens": [
                           {"text": {"content": "Cats", "beginOffset": 0}, "lemma": "cat",
-                           "partOfSpeech": {"tag": "NOUN", "number": "PLURAL"},
+                           "partOfSpeech": {"tag": "NOUN", "number": "PLURAL", "gender": "FEMININE", "proper": "PROPER"},
                            "dependencyEdge": {"headTokenIndex": 1, "label": "NSUBJ"}},
                           {"text": {"content": "sit"}, "lemma": "sit",
-                           "partOfSpeech": {"tag": "VERB"}, "dependencyEdge": {"label": "ROOT"}}]}
+                           "partOfSpeech": {"tag": "VERB", "gender": "GENDER_UNKNOWN", "proper": "NOT_PROPER"}, "dependencyEdge": {"label": "ROOT"}}]}
                         """, MediaType.APPLICATION_JSON));
 
-        var tokens = client.analyzeSyntax("Cats sit");
+        var tokens = client.analyzeSyntax("Cats sit", Language.ENGLISH);
 
-        assertThat(tokens).extracting("text", "tag", "head", "label").containsExactly(
-                org.assertj.core.groups.Tuple.tuple("Cats", "NOUN", 1, "NSUBJ"),
-                org.assertj.core.groups.Tuple.tuple("sit", "VERB", 0, "ROOT"));
+        assertThat(tokens).extracting("text", "tag", "head", "label", "proper", "gender").containsExactly(
+                org.assertj.core.groups.Tuple.tuple("Cats", "NOUN", 1, "NSUBJ", true, com.NonSenseGenerator.model.Gender.FEMININE),
+                org.assertj.core.groups.Tuple.tuple("sit", "VERB", 0, "ROOT", false, null));
     }
 
     @Test
@@ -52,7 +54,7 @@ class NaturalLanguageClientTest {
         server.expect(requestTo(SYNTAX))
                 .andRespond(withStatus(HttpStatus.BAD_REQUEST).body("API key not valid"));
 
-        assertThatThrownBy(() -> client.analyzeSyntax("Cats sit"))
+        assertThatThrownBy(() -> client.analyzeSyntax("Cats sit", Language.ENGLISH))
                 .isInstanceOf(ServiceUnavailableException.class);
     }
 
@@ -69,20 +71,20 @@ class NaturalLanguageClientTest {
                                           {"name": "Toxic", "confidence": 0.25}]}
                 """, MediaType.APPLICATION_JSON));
 
-        assertThat(client.analyzeToxicity("text")).hasValue(25.0);
+        assertThat(client.analyzeToxicity("text", Language.ITALIAN)).hasValue(25.0);
     }
 
     @Test
     void toxicityIsEmptyWhenTheServiceTimesOut() {
         server.expect(requestTo(MODERATE)).andRespond(withException(new IOException("timeout")));
 
-        assertThat(client.analyzeToxicity("text")).isEmpty();
+        assertThat(client.analyzeToxicity("text", Language.ITALIAN)).isEmpty();
     }
 
     @Test
     void toxicityIsEmptyWhenTheCategoryIsMissing() {
         server.expect(requestTo(MODERATE)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
-        assertThat(client.analyzeToxicity("text")).isEmpty();
+        assertThat(client.analyzeToxicity("text", Language.ITALIAN)).isEmpty();
     }
 }
