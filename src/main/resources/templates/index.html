@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Nonsense Generator</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- External Libraries -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" th:href="@{/styles/general.css}" />
+  <link rel="stylesheet" th:href="@{/styles/interface.css}" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<div class="header-wrapper">
+  <header class="top-header">
+    <!-- Header -->
+    <div class="header-content">
+      Nonsense Generator
+    </div>
+    <!-- Logo -->
+    <div class="logo-wrapper">
+      <div class="logo-div">
+        <img class="logo-svg" th:src="@{/icons/dices.png}" src="icons/dices.png" alt="Dice logo">
+      </div>
+    </div>
+  </header>
+</div>
+
+<main>
+  <!-- Error output -->
+  <div class="error-output-wrapper">
+    <div>
+      <p th:text="${errorMessage}"></p>
+    </div>
+  </div>
+
+  <!-- Input and submission -->
+  <div class="input-form">
+    <form id="analyzeForm" action="/" method="post">
+
+      <div class="input-flex">
+        <!-- Text box -->
+        <div class="text-box-div">
+          <textarea
+                  class="text-area-input"
+                  id="text-area"
+                  name="text"
+                  rows="5"
+                  cols="50"
+                  maxlength="150"
+                  placeholder="Enter sentence to randomize..."
+                  th:text="${text}">
+          </textarea>
+          <div class="input-counter" id="char-count">0/150</div>
+        </div>
+
+        <!-- Submit button -->
+        <div class="submit-button-div">
+          <button class="generate-button" type="submit">Generate</button>
+        </div>
+
+        <!-- Radio buttons -->
+        <div class="radio-buttons">
+          <label>
+            <input type="radio"
+                   name="generationType"
+                   value="Template"
+                   th:checked="${selectedOption == 'Template'}"
+                   required
+                   onchange="toggleTemplateSelection()">
+            <span>Template</span>
+          </label>
+          <label>
+            <input type="radio"
+                   name="generationType"
+                   value="Dynamic"
+                   th:checked="${selectedOption == 'Dynamic'}"
+                   onchange="toggleTemplateSelection()">
+            <span>Dynamic</span>
+          </label>
+        </div>
+
+        <!-- Template selection -->
+        <div class="template-selection-div" id="template-selection">
+          <label for="templates"></label>
+          <select class="select-template" id="templates" name="template"
+                  th:disabled="${selectedOption != 'Template'}">
+            <option
+                    th:each="i : ${#numbers.sequence(1, 10)}"
+                    th:value="'TEMPLATE_' + ${i}"
+                    th:text="${i}"
+                    th:selected="${template == 'TEMPLATE_' + i}">
+            </option>
+          </select>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Text output -->
+  <div class="output-grid">
+    <!-- Output-->
+    <div class="output-div">
+      <div th:if="${resultJson}" class="result-box fade-in">
+        <div th:utext="${resultJson}"></div>
+      </div>
+    </div>
+
+    <!-- Toxicity-->
+    <div class="toxicity-cell" id="toxicity-cell">
+      <p>Output toxicity:</p>
+      <div th:if="${toxicity}" class="result-box" style="display: none;">
+        <pre th:utext="${toxicity}"></pre>
+      </div>
+      <div class="toxicity-bar">
+        <div id="toxicity" class="toxicity">
+        </div>
+        <span class="toxicity-label"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tree data from server -->
+  <script th:attr="data-tree-json=${treeJson != null ? treeJson : 'null'}">
+    // Initialize tree data from the script's data attribute
+    window.treeData = JSON.parse(document.currentScript.getAttribute('data-tree-json'));
+    console.log("Tree data from server:", window.treeData);
+  </script>
+
+  <!-- Syntax tree visualization -->
+  <div class="tree-div-wrapper">
+    <div class="tree-div" th:if="${treeJson}">
+      <p class="tree-header" id="tree-header">
+        Input Syntax Tree
+      </p>
+      <svg class="tree-svg" id="chart"></svg>
+    </div>
+  </div>
+</main>
+
+<!-- Include JavaScript files -->
+<script th:src="@{/js/chart.js}"></script>
+<script th:src="@{/js/display-elements.js}"></script>
+<script th:src="@{/js/toxicity-bar.js}"></script>
+<script th:src="@{/js/textarea-counter.js}"></script>
+<script th:src="@{/js/toggle-template.js}"></script>
+
+</body>
+</html>
