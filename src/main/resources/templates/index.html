@@ -1,157 +1,87 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <title>Nonsense Generator</title>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- External Libraries -->
-  <script src="https://d3js.org/d3.v7.min.js"></script>
-
-  <!-- Stylesheets -->
-  <link rel="stylesheet" th:href="@{/styles/general.css}" />
-  <link rel="stylesheet" th:href="@{/styles/interface.css}" />
-
-  <!-- Google Fonts -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nonsense Generator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" th:href="@{/styles/main.css}">
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"
+          integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
+          crossorigin="anonymous"></script>
+  <script defer th:src="@{/js/form.js}"></script>
+  <script defer th:src="@{/js/tree.js}"></script>
 </head>
-
 <body>
-<div class="header-wrapper">
-  <header class="top-header">
-    <!-- Header -->
-    <div class="header-content">
-      Nonsense Generator
-    </div>
-    <!-- Logo -->
-    <div class="logo-wrapper">
-      <div class="logo-div">
-        <img class="logo-svg" th:src="@{/icons/dices.png}" src="icons/dices.png" alt="Dice logo">
-      </div>
-    </div>
-  </header>
-</div>
+<header class="page-header">
+  <h1>Nonsense Generator</h1>
+  <img th:src="@{/icons/dices.png}" alt="">
+</header>
 
 <main>
-  <!-- Error output -->
-  <div class="error-output-wrapper">
-    <div>
-      <p th:text="${errorMessage}"></p>
-    </div>
-  </div>
+  <p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-  <!-- Input and submission -->
-  <div class="input-form">
-    <form id="analyzeForm" action="/" method="post">
-
-      <div class="input-flex">
-        <!-- Text box -->
-        <div class="text-box-div">
-          <textarea
-                  class="text-area-input"
-                  id="text-area"
-                  name="text"
-                  rows="5"
-                  cols="50"
-                  maxlength="150"
-                  placeholder="Enter sentence to randomize..."
-                  th:text="${text}">
-          </textarea>
-          <div class="input-counter" id="char-count">0/150</div>
-        </div>
-
-        <!-- Submit button -->
-        <div class="submit-button-div">
-          <button class="generate-button" type="submit">Generate</button>
-        </div>
-
-        <!-- Radio buttons -->
-        <div class="radio-buttons">
-          <label>
-            <input type="radio"
-                   name="generationType"
-                   value="Template"
-                   th:checked="${selectedOption == 'Template'}"
-                   required
-                   onchange="toggleTemplateSelection()">
-            <span>Template</span>
-          </label>
-          <label>
-            <input type="radio"
-                   name="generationType"
-                   value="Dynamic"
-                   th:checked="${selectedOption == 'Dynamic'}"
-                   onchange="toggleTemplateSelection()">
-            <span>Dynamic</span>
-          </label>
-        </div>
-
-        <!-- Template selection -->
-        <div class="template-selection-div" id="template-selection">
-          <label for="templates"></label>
-          <select class="select-template" id="templates" name="template"
-                  th:disabled="${selectedOption != 'Template'}">
-            <option
-                    th:each="i : ${#numbers.sequence(1, 10)}"
-                    th:value="'TEMPLATE_' + ${i}"
-                    th:text="${i}"
-                    th:selected="${template == 'TEMPLATE_' + i}">
-            </option>
-          </select>
-        </div>
-      </div>
-    </form>
-  </div>
-
-  <!-- Text output -->
-  <div class="output-grid">
-    <!-- Output-->
-    <div class="output-div">
-      <div th:if="${resultJson}" class="result-box fade-in">
-        <div th:utext="${resultJson}"></div>
-      </div>
+  <form id="generate-form" th:action="@{/}" method="post">
+    <div class="field">
+      <label for="text">Your sentence</label>
+      <textarea id="text" name="text" rows="4" required
+                aria-describedby="char-count"
+                placeholder="The cat sleeps on the warm roof"
+                th:attr="maxlength=${maxLength}"
+                th:text="${text}"></textarea>
+      <span class="counter" id="char-count" th:text="${(text == null ? 0 : #strings.length(text)) + '/' + maxLength}"></span>
     </div>
 
-    <!-- Toxicity-->
-    <div class="toxicity-cell" id="toxicity-cell">
-      <p>Output toxicity:</p>
-      <div th:if="${toxicity}" class="result-box" style="display: none;">
-        <pre th:utext="${toxicity}"></pre>
-      </div>
-      <div class="toxicity-bar">
-        <div id="toxicity" class="toxicity">
-        </div>
-        <span class="toxicity-label"></span>
-      </div>
-    </div>
-  </div>
+    <fieldset class="types">
+      <legend>How to scramble it</legend>
+      <label>
+        <input type="radio" name="generationType" value="TEMPLATE" th:checked="${selectedType.name() == 'TEMPLATE'}">
+        <span>Template</span>
+      </label>
+      <label>
+        <input type="radio" name="generationType" value="DYNAMIC" th:checked="${selectedType.name() == 'DYNAMIC'}">
+        <span>Dynamic</span>
+      </label>
+    </fieldset>
 
-  <!-- Tree data from server -->
-  <script th:attr="data-tree-json=${treeJson != null ? treeJson : 'null'}">
-    // Initialize tree data from the script's data attribute
-    window.treeData = JSON.parse(document.currentScript.getAttribute('data-tree-json'));
-    console.log("Tree data from server:", window.treeData);
-  </script>
-
-  <!-- Syntax tree visualization -->
-  <div class="tree-div-wrapper">
-    <div class="tree-div" th:if="${treeJson}">
-      <p class="tree-header" id="tree-header">
-        Input Syntax Tree
-      </p>
-      <svg class="tree-svg" id="chart"></svg>
+    <div class="field" id="template-field" th:hidden="${selectedType.name() != 'TEMPLATE'}">
+      <label for="template">Template</label>
+      <select id="template" name="template" aria-describedby="template-preview">
+        <option th:each="t, i : ${templates}"
+                th:value="${t.name()}"
+                th:text="${i.count + '. ' + #strings.abbreviate(t.preview, 45)}"
+                th:attr="data-preview=${t.preview}"
+                th:selected="${t == selectedTemplate}"></option>
+      </select>
+      <p class="preview" id="template-preview" th:text="${selectedTemplate.preview}"></p>
     </div>
-  </div>
+
+    <button class="primary" type="submit" id="generate">Generate</button>
+  </form>
+
+  <section class="result" aria-labelledby="result-title" th:if="${result}">
+    <h2 id="result-title">Your nonsense</h2>
+    <p class="sentence" id="sentence"><th:block th:each="s : ${result.sentence.segments}"><b th:if="${s.highlighted}" th:text="${s.text}"></b><th:block th:unless="${s.highlighted}" th:text="${s.text}"></th:block></th:block></p>
+    <button class="secondary" type="button" id="copy" hidden>Copy</button>
+
+    <div class="toxicity">
+      <span id="toxicity-label">Toxicity</span>
+      <th:block th:if="${result.toxicity != null}">
+        <meter min="0" max="100" low="40" high="75" optimum="0" aria-labelledby="toxicity-label"
+               th:value="${result.toxicity}"></meter>
+        <span th:text="${#numbers.formatDecimal(result.toxicity, 1, 'NONE', 1, 'POINT') + '%'}"></span>
+      </th:block>
+      <span class="muted" th:if="${result.toxicity == null}">Not available right now</span>
+    </div>
+  </section>
+
+  <section class="tree" aria-labelledby="tree-title" th:if="${treeJson}">
+    <h2 id="tree-title">Syntax tree of your sentence</h2>
+    <div class="tree-scroll" id="tree" tabindex="0" role="region" aria-labelledby="tree-title"
+         th:attr="data-tree=${treeJson}"></div>
+  </section>
 </main>
-
-<!-- Include JavaScript files -->
-<script th:src="@{/js/chart.js}"></script>
-<script th:src="@{/js/display-elements.js}"></script>
-<script th:src="@{/js/toxicity-bar.js}"></script>
-<script th:src="@{/js/textarea-counter.js}"></script>
-<script th:src="@{/js/toggle-template.js}"></script>
-
 </body>
 </html>
