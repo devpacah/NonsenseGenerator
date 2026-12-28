@@ -66,6 +66,13 @@ jobs:
           curl -sS -H 'Accept-Language: en' http://127.0.0.1:8080/ \
             -d 'text=The angry cat sleeps&generationType=TEMPLATE&template=1&theme=SPACE' \
             | grep 'id="sentence"' || { cat log.txt; exit 1; }
+          # Open a page and close it again: the application has to stop by itself
+          curl -sN --max-time 3 http://127.0.0.1:8080/app/session || true
+          for _ in $(seq 5); do
+            if ! curl -s -o /dev/null http://127.0.0.1:8080/app/name; then echo "It stopped"; exit 0; fi
+            sleep 8 # asking counts as activity, so ask rarely
+          done
+          exit 1
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.os }}

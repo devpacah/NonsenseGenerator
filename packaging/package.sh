@@ -25,14 +25,19 @@ esac
 
 jpackage --type app-image --name "$name" --app-version "$version" --icon "packaging/$icon" \
   --input target/package-input --main-jar "$jar" --dest target/packages \
-  --java-options -Dnonsense.desktop=true --java-options --enable-native-access=ALL-UNNAMED \
+  --java-options --enable-native-access=ALL-UNNAMED \
   --jlink-options "--strip-debug --no-header-files --no-man-pages --compress zip-6"
 
 cd target/packages
 archive="$name-$version-$system-$architecture"
 case $system in
   linux) tar -czf "$archive.tar.gz" "$name" ;;
-  mac) ditto -c -k --keepParent "$name.app" "$archive.zip" ;; # keeps the signature intact
+  mac)
+    # It has no window of its own, so it should not wait in the Dock for one
+    plutil -insert LSUIElement -bool true "$name.app/Contents/Info.plist"
+    codesign --force --deep --sign - "$name.app"
+    ditto -c -k --keepParent "$name.app" "$archive.zip" # keeps the signature intact
+    ;;
   windows) 7z a -bso0 "$archive.zip" "$name" ;;
 esac
 ls -lh "$archive".*

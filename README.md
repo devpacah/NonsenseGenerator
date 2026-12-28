@@ -23,7 +23,9 @@ Nothing else has to be installed.
 | Mac, Intel processor | `mac-x64.zip` | Unzip, then open `NonsenseGenerator` |
 | Linux | `linux-x64.tar.gz` | Unpack, then run `NonsenseGenerator/bin/NonsenseGenerator` |
 
-Your browser opens with the application. A small window shows that it is running; close it to stop.
+Your browser opens with the application. To stop it, press **Quit** in the page or just close the page; it
+stops a few seconds later. Nothing is installed and no files are left behind. If you start it a second time,
+the one that is already running opens.
 
 The first time, Windows and macOS show a warning, because the application is not signed:
 
@@ -32,7 +34,7 @@ The first time, Windows and macOS show a warning, because the application is not
   scroll down and click **Open Anyway**.
 
 If you have Java 21 or newer, you can also download the `.jar` file, run it with
-`java -jar NonSenseGenerator-2.1.0.jar` and open http://localhost:8080.
+`java -jar NonSenseGenerator-2.1.0.jar`.
 
 ## Run it from the source code
 
@@ -50,14 +52,27 @@ You need Java 21 or newer (Maven is included through the `mvnw` wrapper), or Doc
 .\mvnw.cmd spring-boot:run
 ```
 
-**Docker**
+The browser opens by itself. **Quit**, closing the page and Ctrl+C in the terminal all stop the application.
+
+**Docker** (Linux and macOS)
+
+```bash
+./run-docker.sh
+```
+
+This stops in the same ways, and then removes its container and image.
+
+### On a server
+
+On your own computer the application runs in personal mode: nobody else can reach it, and closing the page
+stops it. On a server that must not happen. The Docker image has personal mode turned off by default:
 
 ```bash
 docker build -t nonsense-generator .
-docker run --rm -p 8080:8080 nonsense-generator
+docker run -d -p 8080:8080 nonsense-generator
 ```
 
-Then open http://localhost:8080.
+Without Docker, set the environment variable `APP_PERSONAL=false`.
 
 ### With a Google API key
 
@@ -75,7 +90,6 @@ it in a file that you commit.
 ```bash
 export GOOGLE_API_KEY=your-key                 # Linux and macOS
 $env:GOOGLE_API_KEY = "your-key"               # Windows PowerShell
-docker run --rm -p 8080:8080 -e GOOGLE_API_KEY nonsense-generator
 ```
 
 If Google cannot be reached or rejects the key, the built-in tagger takes over.
@@ -116,6 +130,7 @@ The word game never uses Google, and no text is stored.
 | `tagger` | Analyzes sentences without Google |
 | `client` | Calls Google and the [Free Dictionary API](https://dictionaryapi.dev) |
 | `model` | Data passed between the parts |
+| `personal` | Opening the browser, Quit, and stopping when the page is closed |
 
 The word lists, templates and stories are in `src/main/resources/dataset`, one entry per line. Extra columns
 hold what the rules cannot know, such as the gender of an Italian noun: `mago|m|maghi`.
